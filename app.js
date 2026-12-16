@@ -18,6 +18,7 @@ spinBtn.addEventListener("click", () => {
   busy = true;
   spinBtn.disabled = true;
   diceRollBtn.disabled = true;
+  wheelSpinBtn.disabled = true;
   resultEl.textContent = "✨ Барабаны вращаются...";
   let ticks = 0;
   const timer = setInterval(() => {
@@ -33,6 +34,8 @@ spinBtn.addEventListener("click", () => {
       busy = false;
       spinBtn.disabled = false;
       diceRollBtn.disabled = false;
+      wheelSpinBtn.disabled = false;
+      persistProgress();
       if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
     }
   }, 95);
@@ -61,33 +64,51 @@ const dice = [document.getElementById("dieOne"), document.getElementById("dieTwo
 const pipLayouts = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 let activeGame = "slots";
 
-function visibleResult() {
-  return activeGame === "dice" ? diceResultEl : resultEl;
-}
+const wheelTab = document.getElementById("wheelTab");
+const shopTab = document.getElementById("shopTab");
+const inventoryTab = document.getElementById("inventoryTab");
+const wheelPanel = document.getElementById("wheelPanel");
+const shopPanel = document.getElementById("shopPanel");
+const inventoryPanel = document.getElementById("inventoryPanel");
+const wheelResultEl = document.getElementById("wheelResult");
+const wheelSpinBtn = document.getElementById("wheelSpin");
+const shopResultEl = document.getElementById("shopResult");
+const inventoryResultEl = document.getElementById("inventoryResult");
+const tabEntries = [
+  ["slots",slotsTab,slotsPanel,resultEl], ["dice",diceTab,dicePanel,diceResultEl],
+  ["wheel",wheelTab,wheelPanel,wheelResultEl],["shop",shopTab,shopPanel,shopResultEl],
+  ["inventory",inventoryTab,inventoryPanel,inventoryResultEl]
+];
+let lastGame = "slots";
 
+function visibleResult() {
+  return tabEntries.find(entry => entry[0] === activeGame)[3];
+}
 function selectGame(game, focus = false) {
   activeGame = game;
-  const isDice = game === "dice";
-  slotsPanel.hidden = isDice;
-  dicePanel.hidden = !isDice;
-  for (const [tab, selected] of [[slotsTab, !isDice], [diceTab, isDice]]) {
+  if (["slots","dice","wheel"].includes(game)) lastGame = game;
+  for (const [key, tab, panel] of tabEntries) {
+    const selected = key === game;
+    panel.hidden = !selected;
     tab.classList.toggle("active", selected);
     tab.setAttribute("aria-selected", String(selected));
     tab.tabIndex = selected ? 0 : -1;
     if (selected && focus) tab.focus();
   }
+  if (game === "shop" || game === "inventory") renderCollection();
 }
-slotsTab.addEventListener("click", () => selectGame("slots"));
-diceTab.addEventListener("click", () => selectGame("dice"));
-for (const tab of [slotsTab, diceTab]) {
+for (const [key, tab] of tabEntries) {
+  tab.addEventListener("click", () => selectGame(key));
   tab.addEventListener("keydown", event => {
-    if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
-      event.preventDefault();
-      selectGame(event.key === "Home" ? "slots" : event.key === "End" ? "dice" :
-        activeGame === "slots" ? "dice" : "slots", true);
-    }
+    if (!["ArrowLeft","ArrowRight","Home","End"].includes(event.key)) return;
+    event.preventDefault();
+    const current = tabEntries.findIndex(e => e[0] === activeGame);
+    const next = event.key === "Home" ? 0 : event.key === "End" ? tabEntries.length-1 :
+      (current + (event.key === "ArrowRight" ? 1 : -1) + tabEntries.length) % tabEntries.length;
+    selectGame(tabEntries[next][0], true);
   });
 }
+document.getElementById("gameNav").addEventListener("click", () => selectGame(lastGame));
 
 function renderDie(die, value) {
   die.dataset.value = String(value);
@@ -110,6 +131,7 @@ diceRollBtn.addEventListener("click", () => {
   busy = true;
   spinBtn.disabled = true;
   diceRollBtn.disabled = true;
+  wheelSpinBtn.disabled = true;
   diceTable.classList.add("rolling");
   diceSum.textContent = "—";
   diceResultEl.textContent = "🎲 Кости вращаются...";
@@ -122,15 +144,168 @@ diceRollBtn.addEventListener("click", () => {
     clearInterval(timer);
     diceTable.classList.remove("rolling");
     diceSum.textContent = a + b;
-    const reward = a === b ? 25 : a + b === 7 ? 15 : 0;
-    demoBalance += reward;
+    const reward = a === b ? 25 : a + b === 7 ? 15 : -10;
+    const change = Math.max(-demoBalance, reward);
+    demoBalance += change;
     balanceEl.textContent = demoBalance;
-    diceResultEl.textContent = reward
-      ? `🌟 ${a === b ? "Дубль" : "Счастливая семёрка"}! +${reward} монет (демо)`
-      : "🐉 Без комбинации. Попробуй ещё раз!";
+    diceResultEl.textContent = reward > 0
+      ? `🌟 ${a === b ? "Дубль" : "Счастливая семёрка"}! +${change} монет (демо)`
+      : `🐉 Неудачный бросок! −${Math.abs(change)} монет (демо)`;
     busy = false;
     spinBtn.disabled = false;
     diceRollBtn.disabled = false;
+    wheelSpinBtn.disabled = false;
+    persistProgress();
     if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
   }, 95);
 });
+
+
+// Wheel: eight equal sectors, virtual rewards only.
+const wheelDisc = document.getElementById("wheelDisc");
+const wheelRewards = [10,25,-15,50,15,-25,100,0];
+let wheelRotation = 0;
+wheelRewards.forEach((value,i) => {
+  const label = document.createElement("span");
+  label.className = "wheel-label";
+  label.textContent = value > 0 ? "+"+value : value < 0 ? "−"+Math.abs(value) : "0";
+  const angle = i*Math.PI/4;
+  label.style.left = (50 + 36*Math.sin(angle)) + "%";
+  label.style.top = (50 - 36*Math.cos(angle)) + "%";
+  wheelDisc.appendChild(label);
+});
+wheelSpinBtn.addEventListener("click", () => {
+  if (busy) return;
+  busy = true;
+  spinBtn.disabled = diceRollBtn.disabled = wheelSpinBtn.disabled = true;
+  wheelResultEl.textContent = "✨ Колесо вращается...";
+  const sector = Math.floor(Math.random()*wheelRewards.length);
+  const target = (360 - sector*45) % 360;
+  const delta = (target - wheelRotation%360 + 360)%360;
+  wheelRotation += 360*4 + delta;
+  const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  const duration = reduced ? 0 : 3000;
+  wheelDisc.style.transition = reduced ? "none" : "transform 3s cubic-bezier(.15,.64,.14,1)";
+  wheelDisc.style.transform = "rotate("+wheelRotation+"deg)";
+  setTimeout(() => {
+    const reward = wheelRewards[sector];
+    const change = Math.max(-demoBalance,reward);
+    demoBalance += change;
+    balanceEl.textContent = demoBalance;
+    wheelResultEl.textContent = reward > 0 ? "🌟 Награда: +"+change+" монет (демо)" :
+      reward < 0 ? "🐉 Ловушка! −"+Math.abs(change)+" монет (демо)" : "Пустой сектор. Баланс не изменился.";
+    busy = false;
+    spinBtn.disabled = diceRollBtn.disabled = wheelSpinBtn.disabled = false;
+    persistProgress();
+  },duration+30);
+});
+
+// Local collectible shop: explicit purchase prices, never real money.
+const rarityNames = ["Обычный","Редкий","Эпический","Легендарный","Мифический"];
+const rarityColors = ["#9ec3a0","#7bb7f8","#c596ff","#f6d78a","#fa9dd6"];
+const dragonData = [["leaf","Лесной",100,"#58b56c","#aada75","🌿"],["moss","Моховой",125,"#788b46","#d3c076","🍄"],["sand","Песчаный",150,"#c99856","#ffe0a2","☀"],["river","Речной",175,"#4ba9ac","#9ee3d6","💧"],["stone","Каменный",200,"#818d9a","#c0d0da","◆"],["petal","Цветочный",225,"#d886a6","#ffe1c6","✿"],["ice","Ледяной",350,"#6da9f4","#d5faff","❄"],["storm","Грозовой",400,"#5365bd","#e4ce6e","ϟ"],["coral","Коралловый",450,"#f08569","#ffd9a1","✦"],["jade","Нефритовый",500,"#288b83","#c8fbb1","◆"],["mist","Туманный",550,"#a2afc8","#e3e3ed","☾"],["ember","Угольный",600,"#7c5657","#ff9b59","♨"],["fire","Огненный",750,"#df482f","#ffcd68","🔥"],["amethyst","Аметистовый",850,"#8b4ad7","#dd9bff","◆"],["moon","Лунный",950,"#8194db","#e6ddff","☾"],["venom","Ядовитый",1050,"#73b72c","#d9fc6b","✹"],["ocean","Океанический",1150,"#266da5","#70e1f4","≈"],["shadow","Теневой",1250,"#49405f","#c899ff","✧"],["gold","Золотой",2500,"#c9942e","#ffe6a2","♛"],["ruby","Рубиновый",2800,"#b52e58","#ffb8a5","◆"],["solar","Солнечный",3100,"#ee8d31","#fff0aa","☀"],["frost","Снежный король",3400,"#a4cedd","#f0fcff","❄"],["thunder","Владыка грома",3700,"#6356a9","#fff090","ϟ"],["obsidian","Обсидиановый",4000,"#393545","#ff8065","✦"],["nebula","Туманность",5500,"#6c4aab","#78e9fe","✧"],["galaxy","Галактический",6500,"#343e91","#ec9ff7","✦"],["void","Повелитель бездны",7500,"#3a2850","#c572fb","◈"],["aurora","Северное сияние",8500,"#3bb9a3","#fca6f4","✶"],["celestial","Небесный император",10000,"#e1bd68","#fff9dc","♛"],["eternal","Вечный дракон",15000,"#b8a0f4","#fff3bc","∞"]];
+const dragonCatalog = dragonData.map(([id,name,price],index) => ({
+  id,name,price,index,tier:Math.floor(index/6)
+}));
+const byId = new Map(dragonCatalog.map(dragon => [dragon.id,dragon]));
+const shopGrid = document.getElementById("shopGrid");
+const inventoryGrid = document.getElementById("inventoryGrid");
+const rarityFilter = document.getElementById("rarityFilter");
+const inventoryEmpty = document.getElementById("inventoryEmpty");
+const favoritePortrait = document.getElementById("favoritePortrait");
+const collectionCount = document.getElementById("collectionCount");
+const progressFill = document.getElementById("progressFill");
+const collectionProgress = document.getElementById("collectionProgress");
+const storageKey = "star-arcade-demo-v4:" + (tg?.initDataUnsafe?.user?.id ?? "local");
+let ownedDragons = new Set();
+let favoriteDragon = null;
+let storageAvailable = true;
+
+function restoreProgress() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+    if (saved && typeof saved === "object") {
+      if (Number.isSafeInteger(saved.balance) && saved.balance>=0) demoBalance = saved.balance;
+      if (Array.isArray(saved.owned)) ownedDragons = new Set(saved.owned.filter(id => byId.has(id)));
+      if (ownedDragons.has(saved.favorite)) favoriteDragon = saved.favorite;
+    }
+  } catch { storageAvailable = false; }
+  balanceEl.textContent = demoBalance;
+  updateFavorite();
+}
+function persistProgress() {
+  try {
+    localStorage.setItem(storageKey,JSON.stringify({balance:demoBalance,owned:[...ownedDragons],favorite:favoriteDragon}));
+    storageAvailable = true;
+  } catch { storageAvailable = false; }
+  if (activeGame === "shop" || activeGame === "inventory") renderCollection();
+}
+function spritePosition(dragon) {
+  return (dragon.index%6*20)+"% "+(dragon.tier*25)+"%";
+}
+function updateFavorite() {
+  const dragon = byId.get(favoriteDragon);
+  favoritePortrait.hidden = !dragon;
+  if (dragon) {
+    favoritePortrait.style.backgroundPosition = spritePosition(dragon);
+    favoritePortrait.title = dragon.name;
+    favoritePortrait.setAttribute("aria-label","Любимый дракон: "+dragon.name);
+    favoritePortrait.setAttribute("role","img");
+  }
+}
+function makeCard(dragon,inventory) {
+  const owned = ownedDragons.has(dragon.id);
+  const equipped = favoriteDragon === dragon.id;
+  const disabled = inventory ? equipped : owned || demoBalance < dragon.price;
+  const label = inventory ? equipped ? "Выбран" : "Выбрать" : owned ? "Куплен" :
+    demoBalance < dragon.price ? "🪙 "+dragon.price+" · мало монет" : "Купить · 🪙 "+dragon.price;
+  return `<article class="dragon-card" style="--rarity:${rarityColors[dragon.tier]}">
+    <div class="dragon-portrait" role="img" aria-label="${dragon.name}" style="background-position:${spritePosition(dragon)}"></div>
+    <h2>${dragon.name}</h2><p class="dragon-rarity">${rarityNames[dragon.tier]}</p>
+    <button type="button" class="dragon-buy${equipped && inventory ? " equipped":""}" data-dragon="${dragon.id}" ${disabled ? "disabled":""}>${label}</button>
+  </article>`;
+}
+function renderCollection() {
+  const filter = rarityFilter.value || "all";
+  shopGrid.innerHTML = dragonCatalog.filter(d => filter==="all" || d.tier===Number(filter)).map(d => makeCard(d,false)).join("");
+  inventoryGrid.innerHTML = dragonCatalog.filter(d => ownedDragons.has(d.id)).map(d => makeCard(d,true)).join("");
+  inventoryEmpty.hidden = ownedDragons.size>0;
+  collectionCount.textContent = ownedDragons.size+" / "+dragonCatalog.length;
+  progressFill.style.width = (ownedDragons.size/dragonCatalog.length*100)+"%";
+  collectionProgress.setAttribute("aria-valuenow",String(ownedDragons.size));
+  if (!storageAvailable) visibleResult().textContent = "Сохранение на устройстве недоступно.";
+}
+function buyDragon(id) {
+  const dragon = byId.get(id);
+  if (!dragon || ownedDragons.has(id)) return;
+  if (demoBalance < dragon.price) {
+    shopResultEl.textContent = "Не хватает виртуальных монет.";
+    return;
+  }
+  demoBalance -= dragon.price;
+  ownedDragons.add(id);
+  if (!favoriteDragon) favoriteDragon = id;
+  balanceEl.textContent = demoBalance;
+  updateFavorite();
+  shopResultEl.textContent = "🐉 "+dragon.name+" теперь в инвентаре!";
+  persistProgress();
+}
+function equipDragon(id) {
+  if (!ownedDragons.has(id)) return;
+  favoriteDragon = id;
+  updateFavorite();
+  inventoryResultEl.textContent = "✨ Любимый дракон: "+byId.get(id).name;
+  persistProgress();
+}
+shopGrid.addEventListener("click",event => {
+  const button = event.target.closest("button[data-dragon]");
+  if (button && !button.disabled) buyDragon(button.dataset.dragon);
+});
+inventoryGrid.addEventListener("click",event => {
+  const button = event.target.closest("button[data-dragon]");
+  if (button && !button.disabled) equipDragon(button.dataset.dragon);
+});
+rarityFilter.addEventListener("change",renderCollection);
+document.getElementById("goShop").addEventListener("click",()=>selectGame("shop"));
+restoreProgress();
+renderCollection();

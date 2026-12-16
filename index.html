@@ -5,19 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#100e18">
   <title>STAR ARCADE — Dragon Edition</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=4">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
   <main class="app">
     <header class="topbar">
       <div class="brand"><span class="brand-star">✦</span><div><b>STAR ARCADE</b><small>DRAGON EDITION</small></div></div>
-      <div class="wallet"><span>🪙</span><strong id="balance">100</strong></div>
+      <div class="wallet"><span id="favoritePortrait" class="favorite-portrait" hidden></span><span>🪙</span><strong id="balance">100</strong></div>
     </header>
 
     <div class="game-tabs" role="tablist" aria-label="Выбор игры">
       <button type="button" class="game-tab active" id="slotsTab" role="tab" aria-selected="true" aria-controls="slotsPanel">🎰 Слоты</button>
       <button type="button" class="game-tab" id="diceTab" role="tab" aria-selected="false" aria-controls="dicePanel" tabindex="-1">🎲 Кости</button>
+      <button type="button" class="game-tab" id="wheelTab" role="tab" aria-selected="false" aria-controls="wheelPanel" tabindex="-1">🎡 Колесо</button>
+      <button type="button" class="game-tab collection-tab" id="shopTab" role="tab" aria-selected="false" aria-controls="shopPanel" tabindex="-1">🛒 Магазин</button>
+      <button type="button" class="game-tab collection-tab" id="inventoryTab" role="tab" aria-selected="false" aria-controls="inventoryPanel" tabindex="-1">🎒 Инвентарь</button>
     </div>
 
     <div id="slotsPanel" role="tabpanel" aria-labelledby="slotsTab">
@@ -61,21 +64,46 @@
           </div>
         </div>
         <div class="payline"><span></span> ✦ СУММА: <b id="diceSum">—</b> ✦ <span></span></div>
-        <div class="dice-rules"><span>Дубль <b>+25 🪙</b></span><span>Сумма 7 <b>+15 🪙</b></span></div>
-        <div class="machine-foot"><span>🐉 БЕСПЛАТНЫЕ БРОСКИ</span><span>✧ ✧ ✧</span></div>
+        <div class="dice-rules"><span>Дубль <b>+25 🪙</b></span><span>Сумма 7 <b>+15 🪙</b></span><span>Остальные <b>−10 🪙</b></span></div>
+        <div class="machine-foot"><span>🐉 ВИРТУАЛЬНЫЕ МОНЕТЫ</span><span>✧ ✧ ✧</span></div>
       </section>
       <div class="result" id="diceResult" aria-live="polite">Нажми «БРОСИТЬ», чтобы бросить кости</div>
       <button class="spin" id="diceRoll"><span>✦</span> БРОСИТЬ <span>✦</span></button>
     </div>
+    <div id="wheelPanel" role="tabpanel" aria-labelledby="wheelTab" hidden>
+      <section class="hero"><div class="hero-copy"><span class="eyebrow">МАГИЯ ДРЕВНИХ МИРОВ</span><h1>Колесо дракона</h1><p>Восемь секторов с равными шансами</p></div></section>
+      <section class="machine wheel-machine" aria-label="Колесо фортуны">
+        <div class="machine-top"><span>✧ КОЛЕСО ФОРТУНЫ ✧</span><span class="level">УРОВЕНЬ I</span></div>
+        <div class="wheel-stage"><div class="wheel-pointer" aria-hidden="true"></div><div class="wheel-disc" id="wheelDisc" aria-hidden="true"></div><div class="wheel-hub" aria-hidden="true">🐉</div></div>
+        <div class="machine-foot"><span>🐉 ВИРТУАЛЬНЫЕ МОНЕТЫ</span><span>✧ ✧ ✧</span></div>
+      </section>
+      <div class="result" id="wheelResult" aria-live="polite">Нажми «КРУТИТЬ», чтобы вращать колесо</div>
+      <button class="spin" id="wheelSpin"><span>✦</span> КРУТИТЬ <span>✦</span></button>
+    </div>
+
+    <div id="shopPanel" role="tabpanel" aria-labelledby="shopTab" hidden>
+      <section class="collection-heading"><span class="eyebrow">30 ДРАКОНОВ</span><h1>Лавка драконов</h1><p>Покупай драконов за игровые монеты. Коллекция сохраняется на этом устройстве.</p></section>
+      <div class="collection-toolbar"><label for="rarityFilter">Редкость</label><select id="rarityFilter"><option value="all">Все драконы</option><option value="0">Обычные</option><option value="1">Редкие</option><option value="2">Эпические</option><option value="3">Легендарные</option><option value="4">Мифические</option></select></div>
+      <div class="result collection-result" id="shopResult" aria-live="polite"></div>
+      <div class="dragon-grid" id="shopGrid"></div>
+    </div>
+
+    <div id="inventoryPanel" role="tabpanel" aria-labelledby="inventoryTab" hidden>
+      <section class="collection-heading"><span class="eyebrow" id="collectionCount">0 / 30</span><h1>Твои драконы</h1><p>Выбери любимого дракона, чтобы показать его рядом с балансом</p></section>
+      <div class="collection-progress" id="collectionProgress" role="progressbar" aria-label="Собрано драконов" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0"><span id="progressFill"></span></div>
+      <div class="result collection-result" id="inventoryResult" aria-live="polite"></div>
+      <div class="inventory-empty" id="inventoryEmpty"><span>🥚</span><p>Коллекция пока пуста</p><button class="spin" type="button" id="goShop">В МАГАЗИН</button></div>
+      <div class="dragon-grid" id="inventoryGrid"></div>
+    </div>
     <p class="note">Демонстрационный интерфейс. Результаты и баланс пока не синхронизированы с ботом.</p>
 
     <nav class="bottom-nav">
-      <button class="nav-item active"><span>🎰</span><small>Игра</small></button>
+      <button class="nav-item active" id="gameNav"><span>🎰</span><small>Игра</small></button>
       <button class="nav-item" id="walletTab"><span>🪙</span><small>Баланс</small></button>
       <button class="nav-item" id="bonusTab"><span>🎁</span><small>Бонус</small></button>
       <button class="nav-item" id="historyTab"><span>📜</span><small>История</small></button>
     </nav>
   </main>
-  <script src="app.js"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
