@@ -11,3 +11,21 @@
 .result{text-align:center;min-height:38px;padding:13px 4px 5px;color:#f0d7a8;font-size:12px}.spin{width:100%;border:1px solid #ffe3a2;border-radius:16px;padding:16px;background:linear-gradient(180deg,#f6d58a,#b8752b);color:#321c12;font:800 17px Cinzel,serif;letter-spacing:2px;box-shadow:0 5px 0 #633c1c,0 9px 18px #0007;text-shadow:0 1px #fff7;cursor:pointer}.spin:active{transform:translateY(3px);box-shadow:0 2px 0 #633c1c}.spin:disabled{opacity:.65}.note{text-align:center;color:#8f818b;font-size:9px;line-height:1.4;margin:13px 10px}
 .bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,520px);display:flex;justify-content:space-around;padding:10px 8px calc(10px + env(safe-area-inset-bottom));background:#130f19ed;border-top:1px solid #61452c;backdrop-filter:blur(12px)}.nav-item{border:0;background:none;color:#a99aa2;display:grid;gap:4px;justify-items:center;min-width:60px}.nav-item span{font-size:19px}.nav-item small{font:600 9px Manrope,sans-serif}.nav-item.active{color:#f5d28b}
 @media(min-width:420px){.reel span{height:76px}}
+
+/* Only the new game selector and dice game. Original slot styles are unchanged. */
+.game-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.game-tab{border:1px solid #61452c;border-radius:12px;padding:10px 6px;background:#211927;color:#b8a5a9;font:800 12px Manrope,system-ui,sans-serif;cursor:pointer}
+.game-tab.active{border-color:#e0b76c;background:linear-gradient(145deg,#493425,#2c2029);color:var(--gold);box-shadow:inset 0 0 12px #d5a45a22}
+.game-tab:focus-visible,#diceRoll:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#slotsPanel[hidden],#dicePanel[hidden]{display:none}
+.dice-table{display:flex;justify-content:center;align-items:center;gap:clamp(16px,7vw,32px);min-height:228px;background:radial-gradient(ellipse at center,#3c272c,#110e16 75%);padding:24px 12px;border-radius:8px}
+.die{width:clamp(78px,27vw,112px);aspect-ratio:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:10%;padding:clamp(11px,3.8vw,16px);border:1px solid #fff4d0;border-radius:16px;background:linear-gradient(145deg,#fff4d8,#d6c5a6 55%,#a68c72);box-shadow:inset 0 2px 6px #fff9,inset 0 -4px 7px #543b2b55,0 6px 0 #75502c,0 10px 20px #0009}
+.die-pip{border-radius:50%;background:#492b25;box-shadow:inset 0 2px 3px #0008,0 1px 1px #fff8;visibility:hidden}
+.die-pip.on{visibility:visible}
+.dice-rules{display:flex;gap:8px;padding:0 6px 10px;color:#c9b8ad;font-size:10px}
+.dice-rules span{flex:1;background:#211927;border:1px solid #70502e;border-radius:9px;padding:8px;text-align:center}
+.dice-rules b{color:var(--gold);display:block;margin-top:3px}
+.dice-table.rolling .die{animation:dice-shake .21s ease-in-out infinite alternate}
+.dice-table.rolling .die:nth-child(2){animation-direction:alternate-reverse}
+@keyframes dice-shake{from{transform:translateY(-5px) rotate(-8deg)}to{transform:translateY(3px) rotate(8deg)}}
+@media(prefers-reduced-motion:reduce){.dice-table.rolling .die{animation:none}}

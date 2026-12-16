@@ -15,6 +15,12 @@
       <div class="wallet"><span>🪙</span><strong id="balance">100</strong></div>
     </header>
 
+    <div class="game-tabs" role="tablist" aria-label="Выбор игры">
+      <button type="button" class="game-tab active" id="slotsTab" role="tab" aria-selected="true" aria-controls="slotsPanel">🎰 Слоты</button>
+      <button type="button" class="game-tab" id="diceTab" role="tab" aria-selected="false" aria-controls="dicePanel" tabindex="-1">🎲 Кости</button>
+    </div>
+
+    <div id="slotsPanel" role="tabpanel" aria-labelledby="slotsTab">
     <section class="hero">
       <div class="dragon dragon-left" aria-hidden="true">🐉</div>
       <div class="hero-copy"><span class="eyebrow">МАГИЯ ДРЕВНИХ МИРОВ</span><h1>Зал драконов</h1><p>Поймай сияющую комбинацию</p></div>
@@ -38,6 +44,29 @@
 
     <div class="result" id="result" aria-live="polite">Нажми «ИГРАТЬ», чтобы увидеть вращение</div>
     <button class="spin" id="spin"><span>✦</span> ИГРАТЬ <span>✦</span></button>
+    </div>
+
+    <div id="dicePanel" role="tabpanel" aria-labelledby="diceTab" hidden>
+      <section class="hero">
+        <div class="dragon dragon-left" aria-hidden="true">🐉</div>
+        <div class="hero-copy"><span class="eyebrow">МАГИЯ ДРЕВНИХ МИРОВ</span><h1>Кости дракона</h1><p>Брось две кости и собери звёзды</p></div>
+        <div class="dragon dragon-right" aria-hidden="true">🐲</div>
+      </section>
+      <section class="machine dice-machine" aria-label="Игровые кости">
+        <div class="machine-top"><span>✧ КОСТИ ДРАКОНА ✧</span><span class="level">УРОВЕНЬ I</span></div>
+        <div class="reels-frame">
+          <div class="dice-table">
+            <div class="die" id="dieOne" role="img" aria-label="Кость: 1" data-value="1"></div>
+            <div class="die" id="dieTwo" role="img" aria-label="Кость: 1" data-value="1"></div>
+          </div>
+        </div>
+        <div class="payline"><span></span> ✦ СУММА: <b id="diceSum">—</b> ✦ <span></span></div>
+        <div class="dice-rules"><span>Дубль <b>+25 🪙</b></span><span>Сумма 7 <b>+15 🪙</b></span></div>
+        <div class="machine-foot"><span>🐉 БЕСПЛАТНЫЕ БРОСКИ</span><span>✧ ✧ ✧</span></div>
+      </section>
+      <div class="result" id="diceResult" aria-live="polite">Нажми «БРОСИТЬ», чтобы бросить кости</div>
+      <button class="spin" id="diceRoll"><span>✦</span> БРОСИТЬ <span>✦</span></button>
+    </div>
     <p class="note">Демонстрационный интерфейс. Результаты и баланс пока не синхронизированы с ботом.</p>
 
     <nav class="bottom-nav">
