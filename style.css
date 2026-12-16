@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Manrope:wght@400;600;700;800&display=swap');
 :root{color-scheme:dark;--gold:#f6d78a;--gold2:#a96b24;--ink:#100e18;--panel:#211927;--line:#75502c}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 10%,#3b2536 0,#17121e 48%,#0b0a10 100%);color:#fff;font-family:Manrope,system-ui,sans-serif;min-height:100vh}
-.app{width:min(100%,520px);margin:auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(92px + env(safe-area-inset-bottom))}
+.app{width:min(100%,520px);margin:auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))}
 .topbar{display:flex;align-items:center;justify-content:space-between}.brand{display:flex;gap:9px;align-items:center;font-family:Cinzel,serif;letter-spacing:1px}.brand b{display:block;font-size:16px;color:var(--gold)}.brand small{display:block;font:700 9px Manrope,sans-serif;letter-spacing:3px;color:#c69a62}.brand-star{font-size:32px;color:#ffdc91}.wallet{border:1px solid #8d683d;background:#211a25;border-radius:22px;padding:8px 14px;box-shadow:inset 0 0 14px #0008;color:var(--gold);display:flex;gap:7px;align-items:center}
 .hero{height:130px;display:flex;align-items:center;justify-content:center;position:relative;text-align:center;overflow:hidden}.hero-copy{z-index:1}.eyebrow{font-size:9px;letter-spacing:3px;color:#d9ad70}.hero h1{font:800 27px Cinzel,serif;color:#ffe1a0;margin:7px 0 2px;text-shadow:0 2px 12px #d58a36}.hero p{margin:0;color:#c9b8ad;font-size:11px}.dragon{position:absolute;font-size:65px;opacity:.72;filter:drop-shadow(0 5px 12px #000);top:34px}.dragon-left{left:-3px;transform:scaleX(-1) rotate(-8deg)}.dragon-right{right:-3px;transform:rotate(-8deg)}
 .machine{border:2px solid #9a6b35;border-radius:20px;padding:12px 10px 10px;background:linear-gradient(145deg,#3a2932,#17131d 58%,#38232a);box-shadow:0 0 0 4px #241923,0 12px 30px #0009,inset 0 0 22px #000b;position:relative}
@@ -9,7 +9,6 @@
 .reels-frame{padding:9px;background:linear-gradient(135deg,#d5a45a,#59371e 25%,#e0b76c 50%,#4b2b1d 75%,#c18a42);border-radius:13px;box-shadow:0 5px 12px #0009}.reels{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;background:#110e16;padding:7px;border-radius:8px}.reel{min-width:0;display:grid;gap:5px}.reel span{height:68px;display:grid;place-items:center;background:linear-gradient(145deg,#fff4d8,#d6c5a6 55%,#a68c72);border:1px solid #fff4d0;border-radius:6px;font-size:clamp(23px,7vw,34px);text-shadow:0 2px 2px #6b4c35;box-shadow:inset 0 2px 5px #fff9,inset 0 -4px 7px #543b2b55}
 .payline{display:flex;align-items:center;justify-content:center;gap:8px;color:#f3d28e;font:700 9px Cinzel,serif;letter-spacing:2px;padding:11px 0 8px}.payline span{height:1px;width:35px;background:#99703f}.machine-foot{display:flex;justify-content:space-between;padding:4px 7px 0;color:#b99669;font-size:8px;letter-spacing:1px}
 .result{text-align:center;min-height:38px;padding:13px 4px 5px;color:#f0d7a8;font-size:12px}.spin{width:100%;border:1px solid #ffe3a2;border-radius:16px;padding:16px;background:linear-gradient(180deg,#f6d58a,#b8752b);color:#321c12;font:800 17px Cinzel,serif;letter-spacing:2px;box-shadow:0 5px 0 #633c1c,0 9px 18px #0007;text-shadow:0 1px #fff7;cursor:pointer}.spin:active{transform:translateY(3px);box-shadow:0 2px 0 #633c1c}.spin:disabled{opacity:.65}.note{text-align:center;color:#8f818b;font-size:9px;line-height:1.4;margin:13px 10px}
-.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,520px);display:flex;justify-content:space-around;padding:10px 8px calc(10px + env(safe-area-inset-bottom));background:#130f19ed;border-top:1px solid #61452c;backdrop-filter:blur(12px)}.nav-item{border:0;background:none;color:#a99aa2;display:grid;gap:4px;justify-items:center;min-width:60px}.nav-item span{font-size:19px}.nav-item small{font:600 9px Manrope,sans-serif}.nav-item.active{color:#f5d28b}
 @media(min-width:420px){.reel span{height:76px}}
 
 /* Only the new game selector and dice game. Original slot styles are unchanged. */
@@ -33,7 +32,7 @@
 /* New wheel and dragon collection; all original slot/dice styles retained. */
 .game-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
 .game-tabs .game-tab{grid-column:span 2;white-space:nowrap}
-.game-tabs .collection-tab{grid-column:span 3}
+.game-tabs .collection-tab{grid-column:span 2}
 #wheelPanel[hidden],#shopPanel[hidden],#inventoryPanel[hidden],#inventoryEmpty[hidden],#favoritePortrait[hidden]{display:none}
 .favorite-portrait{display:block;width:27px;height:27px;flex-shrink:0;border:1px solid #d5aa59;border-radius:50%;background-image:url('dragons.webp');background-size:600% 500%}
 .collection-heading{text-align:center;padding:24px 4px 16px}
@@ -59,7 +58,7 @@
 .inventory-empty p{font-size:13px}
 .inventory-empty .spin{font-size:14px}
 .wheel-stage{position:relative;margin:7px auto 16px;width:min(90%,315px);aspect-ratio:1;display:grid;place-items:center}
-.wheel-disc{width:100%;height:100%;position:relative;border:8px solid #d6aa59;border-radius:50%;box-shadow:0 0 0 2px #74512f,0 7px 22px #0009,inset 0 0 16px #0008;background:conic-gradient(from -22.5deg,#72562b 0deg 45deg,#4e315d 45deg 90deg,#702d39 90deg 135deg,#936c2e 135deg 180deg,#72562b 180deg 225deg,#702d39 225deg 270deg,#347454 270deg 315deg,#393143 315deg 360deg)}
+.wheel-disc{width:100%;height:100%;position:relative;border:8px solid #d6aa59;border-radius:50%;box-shadow:0 0 0 2px #74512f,0 7px 22px #0009,inset 0 0 16px #0008;background:conic-gradient(from -18deg,#a88431 0deg 36deg,#78303b 36deg 72deg,#376e57 72deg 108deg,#70518d 108deg 144deg,#376e57 144deg 180deg,#78303b 180deg 216deg,#376e57 216deg 252deg,#70518d 252deg 288deg,#376e57 288deg 324deg,#78303b 324deg 360deg)}
 .wheel-label{position:absolute;color:#fff4d8;font-weight:800;font-size:clamp(12px,4vw,18px);transform:translate(-50%,-50%);text-shadow:0 1px 3px #000}
 .wheel-hub{position:absolute;display:grid;place-items:center;width:25%;aspect-ratio:1;border:3px solid #f6d78a;border-radius:50%;background:#241923;font-size:clamp(26px,9vw,40px);box-shadow:0 2px 10px #0009}
 .wheel-pointer{position:absolute;z-index:2;top:-8px;width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:36px solid #ffdc91;filter:drop-shadow(0 2px 2px #000)}
@@ -69,3 +68,38 @@
 .hamster-portrait{background-image:url('hamster.webp?v=6');background-size:cover;background-position:center}
 .hamster-card{border:2px solid #ffde75;box-shadow:0 0 15px #f6d78a44,inset 0 0 18px #f6d78a10}
 .hamster-card .dragon-rarity{color:#ffde75}
+
+#fightPanel[hidden]{display:none}
+.fight-arena{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:12px 8px;border:1px solid #9a6b35;border-radius:13px;background:radial-gradient(ellipse at 50% 80%,#543532,#1c1624 66%,#100e18);overflow:hidden}
+.fighter-card{min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;border:1px solid #796079;border-radius:12px;padding:7px 3px;background:#1f1827;color:#ffe1a0;cursor:pointer;position:relative}
+.fighter-card.red{border-color:#a75357;background:linear-gradient(150deg,#502b37,#1e1724)}
+.fighter-card.blue{border-color:#5279a7;background:linear-gradient(210deg,#283b5b,#1e1724)}
+.fighter-card[aria-pressed=true]{border:2px solid #f6d78a;box-shadow:0 0 12px #f6d78a55;padding:6px 2px}
+.fighter-card:disabled{cursor:default}
+.fighter-portrait{display:block;width:100%;aspect-ratio:1;background-image:url('dragons.webp');background-size:600% 500%;border-radius:8px;background-repeat:no-repeat;transform-origin:center 85%}
+.fighter-portrait.red-art{background-position:0% 50%}
+.fighter-portrait.blue-art{background-position:0% 25%}
+.fighter-card strong{font:800 16px Cinzel,serif;color:#ffe1a0}
+.fighter-card small{color:#c9b8ad;font-size:9px;white-space:nowrap}
+.fighter-select{border:1px solid #775742;background:#30232a;color:#c9b8ad;border-radius:8px;padding:6px 4px;font:800 10px Manrope,system-ui;width:100%}
+.fighter-card[aria-pressed=true] .fighter-select{background:#e2b764;color:#332113;border-color:#ffe1a0}
+.fight-versus{position:absolute;left:50%;top:40%;z-index:2;transform:translate(-50%,-50%);border:1px solid #d5a45a;background:#221923;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;color:#f6d78a;font:800 12px Cinzel,serif}
+.fight-impact{position:absolute;display:none;left:50%;top:37%;z-index:3;transform:translate(-50%,-50%);font-size:38px;color:#ffe1a0;text-shadow:0 0 12px #ffc659}
+.fight-arena.fighting .fight-versus{visibility:hidden}
+.fight-arena.fighting .fight-impact{display:block;animation:dragon-impact .46s infinite alternate}
+.fight-arena.fighting .red-art{animation:dragon-red .46s infinite alternate}
+.fight-arena.fighting .blue-art{animation:dragon-blue .46s infinite alternate}
+.fight-arena .winner{box-shadow:0 0 17px #e6c46e;border:2px solid #f6d78a;padding:6px 2px}
+.fight-arena .loser .fighter-portrait{opacity:.62}
+.fight-terms{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 4px 8px}
+.fight-terms div{text-align:center;background:#211927;border:1px solid #70502e;border-radius:9px;color:#c9b8ad;font-size:10px;padding:8px 3px}
+.fight-terms strong{display:block;color:#f6d78a;font-size:15px;margin-top:3px}
+@keyframes dragon-red{from{transform:translate(0,0) rotate(-5deg)}to{transform:translate(16%,0) rotate(8deg) scale(1.05)}}
+@keyframes dragon-blue{from{transform:translate(0,0) rotate(5deg)}to{transform:translate(-16%,0) rotate(-8deg) scale(1.05)}}
+@keyframes dragon-impact{from{opacity:0;transform:translate(-50%,-50%) scale(.6)}to{opacity:1;transform:translate(-50%,-50%) scale(1.3)}}
+@media(prefers-reduced-motion:reduce){.fight-arena.fighting .fighter-portrait,.fight-arena.fighting .fight-impact{animation:none}}
+@media(max-width:350px){.fighter-card small{font-size:8px}.fighter-card strong{font-size:13px}.game-tabs .game-tab{font-size:9px;padding-left:2px;padding-right:2px}}
+
+.wheel-label{font-size:clamp(10px,3.8vw,16px)}
+.wheel-label.jackpot{color:#fff3b7;font-weight:900;text-shadow:0 1px 5px #7a461a}
+.wheel-daily{text-align:center;border:1px solid #70502e;border-radius:10px;background:#211927;color:#f6d78a;font-size:11px;padding:8px;margin-top:12px}

@@ -16,6 +16,7 @@ function randomSymbol() {
 spinBtn.addEventListener("click", () => {
   if (busy) return;
   busy = true;
+  syncFightControls();
   spinBtn.disabled = true;
   diceRollBtn.disabled = true;
   wheelSpinBtn.disabled = true;
@@ -39,16 +40,6 @@ spinBtn.addEventListener("click", () => {
       if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
     }
   }, 95);
-});
-
-document.getElementById("walletTab").addEventListener("click", () => {
-  visibleResult().textContent = `🪙 Демо-баланс: ${demoBalance} монет`;
-});
-document.getElementById("bonusTab").addEventListener("click", () => {
-  visibleResult().textContent = "🎁 Ежедневный бонус подключим к аккаунту бота на следующем этапе.";
-});
-document.getElementById("historyTab").addEventListener("click", () => {
-  visibleResult().textContent = "📜 История раундов появится после подключения базы бота.";
 });
 
 // New game: both tabs use the original demoBalance and busy guard.
@@ -77,16 +68,16 @@ const inventoryResultEl = document.getElementById("inventoryResult");
 const tabEntries = [
   ["slots",slotsTab,slotsPanel,resultEl], ["dice",diceTab,dicePanel,diceResultEl],
   ["wheel",wheelTab,wheelPanel,wheelResultEl],["shop",shopTab,shopPanel,shopResultEl],
+  ["fight",document.getElementById("fightTab"),document.getElementById("fightPanel"),document.getElementById("fightResult")],
   ["inventory",inventoryTab,inventoryPanel,inventoryResultEl]
 ];
-let lastGame = "slots";
+
 
 function visibleResult() {
   return tabEntries.find(entry => entry[0] === activeGame)[3];
 }
 function selectGame(game, focus = false) {
   activeGame = game;
-  if (["slots","dice","wheel"].includes(game)) lastGame = game;
   for (const [key, tab, panel] of tabEntries) {
     const selected = key === game;
     panel.hidden = !selected;
@@ -96,6 +87,8 @@ function selectGame(game, focus = false) {
     if (selected && focus) tab.focus();
   }
   if (game === "shop" || game === "inventory") renderCollection();
+  if (game === "fight") syncFightControls();
+  if (game === "wheel") syncWheelControls();
 }
 for (const [key, tab] of tabEntries) {
   tab.addEventListener("click", () => selectGame(key));
@@ -108,7 +101,7 @@ for (const [key, tab] of tabEntries) {
     selectGame(tabEntries[next][0], true);
   });
 }
-document.getElementById("gameNav").addEventListener("click", () => selectGame(lastGame));
+
 
 function renderDie(die, value) {
   die.dataset.value = String(value);
@@ -129,6 +122,7 @@ function randomDie() { return Math.floor(Math.random() * 6) + 1; }
 diceRollBtn.addEventListener("click", () => {
   if (busy) return;
   busy = true;
+  syncFightControls();
   spinBtn.disabled = true;
   diceRollBtn.disabled = true;
   wheelSpinBtn.disabled = true;
@@ -161,26 +155,95 @@ diceRollBtn.addEventListener("click", () => {
 });
 
 
-// Wheel: eight equal sectors, virtual rewards only.
+// Daily wheel: ten equally likely sectors, one spin per local calendar day.
 const wheelDisc = document.getElementById("wheelDisc");
-const wheelRewards = [10,25,-15,50,15,-25,100,0];
+const wheelDaily = document.getElementById("wheelDaily");
+const wheelRewards = [500,-100,100,150,100,-100,100,150,100,-100];
+const sectorDegrees = 360/wheelRewards.length;
 let wheelRotation = 0;
+let wheelLastDate = "";
+let wheelLastResult = null;
+let wheelAnimating = false;
+let wheelDisplayedDate = "";
+function localDateKey() {
+  const d = new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function wheelUsedToday() {
+  return !!wheelLastDate && wheelLastDate >= localDateKey();
+}
+function wheelMessage(result) {
+  if (!result) return "Сегодняшнее вращение уже использовано. Приходи завтра!";
+  const reward = wheelRewards[result.sector], change = result.change;
+  return reward===500 ? "👑 ДЖЕКПОТ! +500 монет" : reward>0 ?
+    "🌟 Награда: +"+change+" монет" : "🐉 Ловушка! −"+Math.abs(change)+" монет";
+}
+function syncWheelControls() {
+  const date = localDateKey(), used = wheelUsedToday();
+  wheelSpinBtn.disabled = busy || used || !storageAvailable;
+  wheelSpinBtn.textContent = wheelAnimating ? "КОЛЕСО ВРАЩАЕТСЯ…" : used ? "ДОСТУПНО ЗАВТРА" : "✦ КРУТИТЬ ✦";
+  wheelDaily.textContent = !storageAvailable ? "Сохранение недоступно — колесо временно заблокировано" :
+    used ? "Вращение использовано · новое с полуночи" : "Сегодня доступно 1 вращение";
+  if (!wheelAnimating) {
+    if (used && wheelDisplayedDate !== wheelLastDate) {
+      wheelResultEl.textContent = wheelMessage(wheelLastResult);
+      wheelDisplayedDate = wheelLastDate;
+      if (wheelLastResult) {
+        const target = (360-wheelLastResult.sector*sectorDegrees)%360;
+        wheelRotation = target;
+        wheelDisc.style.transition = "none";
+        wheelDisc.style.transform = "rotate("+wheelRotation+"deg)";
+      }
+    } else if (!used && wheelDisplayedDate && wheelDisplayedDate !== date) {
+      wheelResultEl.textContent = "Новое ежедневное вращение доступно!";
+      wheelDisplayedDate = "";
+    }
+  }
+}
+function readWheelRecord(saved) {
+  if (typeof saved?.wheelDay === "string" && /^\d{4}-\d{2}-\d{2}$/.test(saved.wheelDay)) {
+    if (saved.wheelDay >= wheelLastDate) {
+      wheelLastDate = saved.wheelDay;
+      const r = saved.wheelResult;
+      wheelLastResult = r && Number.isInteger(r.sector) && r.sector>=0 &&
+        r.sector<wheelRewards.length && Number.isInteger(r.change) ? r : null;
+    }
+  }
+}
 wheelRewards.forEach((value,i) => {
   const label = document.createElement("span");
-  label.className = "wheel-label";
-  label.textContent = value > 0 ? "+"+value : value < 0 ? "−"+Math.abs(value) : "0";
-  const angle = i*Math.PI/4;
+  label.className = "wheel-label"+(value===500?" jackpot":"");
+  label.textContent = value > 0 ? "+"+value : "−"+Math.abs(value);
+  const angle = i*2*Math.PI/wheelRewards.length;
   label.style.left = (50 + 36*Math.sin(angle)) + "%";
   label.style.top = (50 - 36*Math.cos(angle)) + "%";
   wheelDisc.appendChild(label);
 });
 wheelSpinBtn.addEventListener("click", () => {
   if (busy) return;
-  busy = true;
-  spinBtn.disabled = diceRollBtn.disabled = wheelSpinBtn.disabled = true;
-  wheelResultEl.textContent = "✨ Колесо вращается...";
+  // Read the latest record again before a spin to avoid a normal reload reusing it.
+  try {readWheelRecord(JSON.parse(localStorage.getItem(storageKey)||"null"));}
+  catch {storageAvailable=false;syncWheelControls();return;}
+  if (wheelUsedToday() || !storageAvailable) {syncWheelControls();return;}
+  const oldDate = wheelLastDate, oldResult = wheelLastResult, oldBalance = demoBalance;
   const sector = Math.floor(Math.random()*wheelRewards.length);
-  const target = (360 - sector*45) % 360;
+  const change = Math.max(-demoBalance,wheelRewards[sector]);
+  wheelLastDate = localDateKey();
+  wheelLastResult = {sector,change};
+  demoBalance += change;
+  busy = true;
+  wheelAnimating = true;
+  spinBtn.disabled = diceRollBtn.disabled = wheelSpinBtn.disabled = true;
+  // Persist the result and daily entitlement before animating, even when the app is closed early.
+  if (!persistProgress()) {
+    wheelLastDate=oldDate;wheelLastResult=oldResult;demoBalance=oldBalance;
+    busy=false;wheelAnimating=false;spinBtn.disabled=diceRollBtn.disabled=false;
+    balanceEl.textContent=demoBalance;syncFightControls();syncWheelControls();
+    wheelResultEl.textContent="Не удалось сохранить вращение. Попробуй позже.";
+    return;
+  }
+  wheelResultEl.textContent = "✨ Колесо вращается...";
+  const target = (360 - sector*sectorDegrees)%360;
   const delta = (target - wheelRotation%360 + 360)%360;
   wheelRotation += 360*4 + delta;
   const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
@@ -188,14 +251,12 @@ wheelSpinBtn.addEventListener("click", () => {
   wheelDisc.style.transition = reduced ? "none" : "transform 3s cubic-bezier(.15,.64,.14,1)";
   wheelDisc.style.transform = "rotate("+wheelRotation+"deg)";
   setTimeout(() => {
-    const reward = wheelRewards[sector];
-    const change = Math.max(-demoBalance,reward);
-    demoBalance += change;
-    balanceEl.textContent = demoBalance;
-    wheelResultEl.textContent = reward > 0 ? "🌟 Награда: +"+change+" монет (демо)" :
-      reward < 0 ? "🐉 Ловушка! −"+Math.abs(change)+" монет (демо)" : "Пустой сектор. Баланс не изменился.";
-    busy = false;
-    spinBtn.disabled = diceRollBtn.disabled = wheelSpinBtn.disabled = false;
+    balanceEl.textContent=demoBalance;
+    wheelAnimating=false;
+    busy=false;
+    spinBtn.disabled=diceRollBtn.disabled=false;
+    wheelDisplayedDate=wheelLastDate;
+    wheelResultEl.textContent=wheelMessage(wheelLastResult);
     persistProgress();
   },duration+30);
 });
@@ -228,6 +289,7 @@ function restoreProgress() {
       if (Number.isSafeInteger(saved.balance) && saved.balance>=0) demoBalance = saved.balance;
       if (Array.isArray(saved.owned)) ownedDragons = new Set(saved.owned.filter(id => byId.has(id)));
       if (ownedDragons.has(saved.favorite)) favoriteDragon = saved.favorite;
+      readWheelRecord(saved);
     }
   } catch { storageAvailable = false; }
   balanceEl.textContent = demoBalance;
@@ -235,10 +297,15 @@ function restoreProgress() {
 }
 function persistProgress() {
   try {
-    localStorage.setItem(storageKey,JSON.stringify({balance:demoBalance,owned:[...ownedDragons],favorite:favoriteDragon}));
+    // Do not discard a newer daily record after switching another game/tab.
+    readWheelRecord(JSON.parse(localStorage.getItem(storageKey)||"null"));
+    localStorage.setItem(storageKey,JSON.stringify({balance:demoBalance,owned:[...ownedDragons],favorite:favoriteDragon,wheelDay:wheelLastDate,wheelResult:wheelLastResult}));
     storageAvailable = true;
   } catch { storageAvailable = false; }
   if (activeGame === "shop" || activeGame === "inventory") renderCollection();
+  syncFightControls();
+  syncWheelControls();
+  return storageAvailable;
 }
 function spritePosition(dragon) {
   return dragon.id === "hamster" ? "center" : (dragon.index%6*20)+"% "+(dragon.tier*25)+"%";
@@ -257,7 +324,7 @@ function updateFavorite() {
 function makeCard(dragon,inventory) {
   const owned = ownedDragons.has(dragon.id);
   const equipped = favoriteDragon === dragon.id;
-  const disabled = inventory ? equipped : owned || demoBalance < dragon.price;
+  const disabled = busy || (inventory ? equipped : owned || demoBalance < dragon.price);
   const label = inventory ? equipped ? "Выбран" : "Выбрать" : owned ? "Куплен" :
     demoBalance < dragon.price ? "🪙 "+dragon.price.toLocaleString("ru-RU")+" · мало монет" : "Купить · 🪙 "+dragon.price.toLocaleString("ru-RU");
   return `<article class="dragon-card${dragon.id === "hamster" ? " hamster-card" : ""}" style="--rarity:${rarityColors[dragon.tier]}">
@@ -277,6 +344,7 @@ function renderCollection() {
   if (!storageAvailable) visibleResult().textContent = "Сохранение на устройстве недоступно.";
 }
 function buyDragon(id) {
+  if (busy) return;
   const dragon = byId.get(id);
   if (!dragon || ownedDragons.has(id)) return;
   if (demoBalance < dragon.price) {
@@ -292,6 +360,7 @@ function buyDragon(id) {
   persistProgress();
 }
 function equipDragon(id) {
+  if (busy) return;
   if (!ownedDragons.has(id)) return;
   favoriteDragon = id;
   updateFavorite();
@@ -308,5 +377,70 @@ inventoryGrid.addEventListener("click",event => {
 });
 rarityFilter.addEventListener("change",renderCollection);
 document.getElementById("goShop").addEventListener("click",()=>selectGame("shop"));
+
+// Cartoon dragon arena: fixed demo-coin stake and equal odds.
+const FIGHT_STAKE = 250, FIGHT_PAYOUT = 500;
+const fightArena = document.getElementById("fightArena");
+const fightStart = document.getElementById("fightStart");
+const fightResult = document.getElementById("fightResult");
+const fighterCards = {red:document.getElementById("fighterRed"),blue:document.getElementById("fighterBlue")};
+const fighterLabels = {red:document.getElementById("redSelect"),blue:document.getElementById("blueSelect")};
+const fighterNames = {red:byId.get("fire").name,blue:byId.get("ice").name};
+let selectedFighter = null;
+
+function syncFightControls() {
+  fightStart.disabled = busy || !selectedFighter || demoBalance < FIGHT_STAKE;
+  for (const [id,card] of Object.entries(fighterCards)) {
+    card.disabled = busy;
+    card.setAttribute("aria-pressed",String(id===selectedFighter));
+    fighterLabels[id].textContent = id===selectedFighter ? "Твой выбор" : "Выбрать";
+  }
+}
+function selectFighter(id) {
+  if (busy) return;
+  selectedFighter = id;
+  for (const card of Object.values(fighterCards)) card.classList.remove("winner","loser");
+  fightResult.textContent = demoBalance < FIGHT_STAKE
+    ? "Нужно 250 игровых монет для боя."
+    : "Твой выбор — "+fighterNames[id]+". Ставка: 250 монет.";
+  syncFightControls();
+}
+for (const [id,card] of Object.entries(fighterCards)) {
+  card.addEventListener("click",()=>selectFighter(id));
+}
+fightStart.addEventListener("click",()=>{
+  if (busy || !selectedFighter || demoBalance < FIGHT_STAKE) return;
+  const choice = selectedFighter;
+  const winner = Math.random() < 0.5 ? "red" : "blue";
+  const won = winner===choice;
+  const before = demoBalance;
+  busy = true;
+  spinBtn.disabled = diceRollBtn.disabled = wheelSpinBtn.disabled = true;
+  for (const card of Object.values(fighterCards)) card.classList.remove("winner","loser");
+  fightArena.classList.add("fighting");
+  fightResult.textContent = "🔥 Огненный и Ледяной драконы на арене!";
+  // Settle and persist immediately: leaving mid-animation cannot cancel a loss.
+  demoBalance = before-FIGHT_STAKE+(won?FIGHT_PAYOUT:0);
+  balanceEl.textContent = before-FIGHT_STAKE;
+  persistProgress();
+  const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  setTimeout(()=>{
+    fightArena.classList.remove("fighting");
+    fighterCards[winner].classList.add("winner");
+    fighterCards[winner==="red"?"blue":"red"].classList.add("loser");
+    balanceEl.textContent = demoBalance;
+    fightResult.textContent = won ? "🏆 "+fighterNames[winner]+" победил! +250 монет (чистый выигрыш)"
+      : "🐉 "+fighterNames[winner]+" победил. −250 монет";
+    busy = false;
+    spinBtn.disabled = diceRollBtn.disabled = wheelSpinBtn.disabled = false;
+    persistProgress();
+    if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
+  },reduced?30:2400);
+});
+
 restoreProgress();
 renderCollection();
+syncFightControls();
+syncWheelControls();
+setInterval(syncWheelControls,30000);
+window.addEventListener?.("focus",syncWheelControls);
