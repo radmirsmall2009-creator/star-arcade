@@ -201,9 +201,9 @@ wheelSpinBtn.addEventListener("click", () => {
 });
 
 // Local collectible shop: explicit purchase prices, never real money.
-const rarityNames = ["Обычный","Редкий","Эпический","Легендарный","Мифический"];
-const rarityColors = ["#9ec3a0","#7bb7f8","#c596ff","#f6d78a","#fa9dd6"];
-const dragonData = [["leaf","Лесной",100,"#58b56c","#aada75","🌿"],["moss","Моховой",125,"#788b46","#d3c076","🍄"],["sand","Песчаный",150,"#c99856","#ffe0a2","☀"],["river","Речной",175,"#4ba9ac","#9ee3d6","💧"],["stone","Каменный",200,"#818d9a","#c0d0da","◆"],["petal","Цветочный",225,"#d886a6","#ffe1c6","✿"],["ice","Ледяной",350,"#6da9f4","#d5faff","❄"],["storm","Грозовой",400,"#5365bd","#e4ce6e","ϟ"],["coral","Коралловый",450,"#f08569","#ffd9a1","✦"],["jade","Нефритовый",500,"#288b83","#c8fbb1","◆"],["mist","Туманный",550,"#a2afc8","#e3e3ed","☾"],["ember","Угольный",600,"#7c5657","#ff9b59","♨"],["fire","Огненный",750,"#df482f","#ffcd68","🔥"],["amethyst","Аметистовый",850,"#8b4ad7","#dd9bff","◆"],["moon","Лунный",950,"#8194db","#e6ddff","☾"],["venom","Ядовитый",1050,"#73b72c","#d9fc6b","✹"],["ocean","Океанический",1150,"#266da5","#70e1f4","≈"],["shadow","Теневой",1250,"#49405f","#c899ff","✧"],["gold","Золотой",2500,"#c9942e","#ffe6a2","♛"],["ruby","Рубиновый",2800,"#b52e58","#ffb8a5","◆"],["solar","Солнечный",3100,"#ee8d31","#fff0aa","☀"],["frost","Снежный король",3400,"#a4cedd","#f0fcff","❄"],["thunder","Владыка грома",3700,"#6356a9","#fff090","ϟ"],["obsidian","Обсидиановый",4000,"#393545","#ff8065","✦"],["nebula","Туманность",5500,"#6c4aab","#78e9fe","✧"],["galaxy","Галактический",6500,"#343e91","#ec9ff7","✦"],["void","Повелитель бездны",7500,"#3a2850","#c572fb","◈"],["aurora","Северное сияние",8500,"#3bb9a3","#fca6f4","✶"],["celestial","Небесный император",10000,"#e1bd68","#fff9dc","♛"],["eternal","Вечный дракон",15000,"#b8a0f4","#fff3bc","∞"]];
+const rarityNames = ["Обычный","Редкий","Эпический","Легендарный","Мифический","Эксклюзивный"];
+const rarityColors = ["#9ec3a0","#7bb7f8","#c596ff","#f6d78a","#fa9dd6","#ffde75"];
+const dragonData = [["leaf","Лесной",100,"#58b56c","#aada75","🌿"],["moss","Моховой",125,"#788b46","#d3c076","🍄"],["sand","Песчаный",150,"#c99856","#ffe0a2","☀"],["river","Речной",175,"#4ba9ac","#9ee3d6","💧"],["stone","Каменный",200,"#818d9a","#c0d0da","◆"],["petal","Цветочный",225,"#d886a6","#ffe1c6","✿"],["ice","Ледяной",350,"#6da9f4","#d5faff","❄"],["storm","Грозовой",400,"#5365bd","#e4ce6e","ϟ"],["coral","Коралловый",450,"#f08569","#ffd9a1","✦"],["jade","Нефритовый",500,"#288b83","#c8fbb1","◆"],["mist","Туманный",550,"#a2afc8","#e3e3ed","☾"],["ember","Угольный",600,"#7c5657","#ff9b59","♨"],["fire","Огненный",750,"#df482f","#ffcd68","🔥"],["amethyst","Аметистовый",850,"#8b4ad7","#dd9bff","◆"],["moon","Лунный",950,"#8194db","#e6ddff","☾"],["venom","Ядовитый",1050,"#73b72c","#d9fc6b","✹"],["ocean","Океанический",1150,"#266da5","#70e1f4","≈"],["shadow","Теневой",1250,"#49405f","#c899ff","✧"],["gold","Золотой",2500,"#c9942e","#ffe6a2","♛"],["ruby","Рубиновый",2800,"#b52e58","#ffb8a5","◆"],["solar","Солнечный",3100,"#ee8d31","#fff0aa","☀"],["frost","Снежный король",3400,"#a4cedd","#f0fcff","❄"],["thunder","Владыка грома",3700,"#6356a9","#fff090","ϟ"],["obsidian","Обсидиановый",4000,"#393545","#ff8065","✦"],["nebula","Туманность",5500,"#6c4aab","#78e9fe","✧"],["galaxy","Галактический",6500,"#343e91","#ec9ff7","✦"],["void","Повелитель бездны",7500,"#3a2850","#c572fb","◈"],["aurora","Северное сияние",8500,"#3bb9a3","#fca6f4","✶"],["celestial","Небесный император",10000,"#e1bd68","#fff9dc","♛"],["eternal","Вечный дракон",15000,"#b8a0f4","#fff3bc","∞"],["hamster","Хомяк-император",100000,"#eab16c","#ffe2a0","♛"]];
 const dragonCatalog = dragonData.map(([id,name,price],index) => ({
   id,name,price,index,tier:Math.floor(index/6)
 }));
@@ -241,11 +241,12 @@ function persistProgress() {
   if (activeGame === "shop" || activeGame === "inventory") renderCollection();
 }
 function spritePosition(dragon) {
-  return (dragon.index%6*20)+"% "+(dragon.tier*25)+"%";
+  return dragon.id === "hamster" ? "center" : (dragon.index%6*20)+"% "+(dragon.tier*25)+"%";
 }
 function updateFavorite() {
   const dragon = byId.get(favoriteDragon);
   favoritePortrait.hidden = !dragon;
+  favoritePortrait.classList.toggle("hamster-portrait",dragon?.id === "hamster");
   if (dragon) {
     favoritePortrait.style.backgroundPosition = spritePosition(dragon);
     favoritePortrait.title = dragon.name;
@@ -258,9 +259,9 @@ function makeCard(dragon,inventory) {
   const equipped = favoriteDragon === dragon.id;
   const disabled = inventory ? equipped : owned || demoBalance < dragon.price;
   const label = inventory ? equipped ? "Выбран" : "Выбрать" : owned ? "Куплен" :
-    demoBalance < dragon.price ? "🪙 "+dragon.price+" · мало монет" : "Купить · 🪙 "+dragon.price;
-  return `<article class="dragon-card" style="--rarity:${rarityColors[dragon.tier]}">
-    <div class="dragon-portrait" role="img" aria-label="${dragon.name}" style="background-position:${spritePosition(dragon)}"></div>
+    demoBalance < dragon.price ? "🪙 "+dragon.price.toLocaleString("ru-RU")+" · мало монет" : "Купить · 🪙 "+dragon.price.toLocaleString("ru-RU");
+  return `<article class="dragon-card${dragon.id === "hamster" ? " hamster-card" : ""}" style="--rarity:${rarityColors[dragon.tier]}">
+    <div class="dragon-portrait${dragon.id === "hamster" ? " hamster-portrait" : ""}" role="img" aria-label="${dragon.name}" style="background-position:${spritePosition(dragon)}"></div>
     <h2>${dragon.name}</h2><p class="dragon-rarity">${rarityNames[dragon.tier]}</p>
     <button type="button" class="dragon-buy${equipped && inventory ? " equipped":""}" data-dragon="${dragon.id}" ${disabled ? "disabled":""}>${label}</button>
   </article>`;

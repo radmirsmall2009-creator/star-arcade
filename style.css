@@ -64,3 +64,8 @@
 .wheel-hub{position:absolute;display:grid;place-items:center;width:25%;aspect-ratio:1;border:3px solid #f6d78a;border-radius:50%;background:#241923;font-size:clamp(26px,9vw,40px);box-shadow:0 2px 10px #0009}
 .wheel-pointer{position:absolute;z-index:2;top:-8px;width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:36px solid #ffdc91;filter:drop-shadow(0 2px 2px #000)}
 @media(max-width:350px){.game-tab{font-size:10px}.brand b{font-size:13px}.wallet{padding:7px 8px}.favorite-portrait{width:23px;height:23px}}
+
+/* Exclusive pet, with an original portrait in its own asset. */
+.hamster-portrait{background-image:url('hamster.webp?v=6');background-size:cover;background-position:center}
+.hamster-card{border:2px solid #ffde75;box-shadow:0 0 15px #f6d78a44,inset 0 0 18px #f6d78a10}
+.hamster-card .dragon-rarity{color:#ffde75}
